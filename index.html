@@ -117,6 +117,10 @@ details li{margin:4px 0}
 .tk.bad{animation:shake .35s}
 .tk.pop>i{animation:pop .25s ease-out}
 .won .tk>i{animation:pop .6s ease-out 2}
+[data-g=ariane] #thread{stroke:#FF8C00}[data-g=ariane] .n.hit circle,[data-g=ariane] #headdot{fill:#F5222D}[data-g=ariane] #headdot{stroke:#F5222D}[data-g=ariane] .c.on{background:color-mix(in srgb,#FF8C00 22%,var(--panel))}
+[data-g=confluence] .tk>i{background:#20C5C5}[data-g=confluence] .tk.op>i{background:#A66DD4}
+[data-g=bascule] .bc .a{fill:#FFD43B}[data-g=bascule] .bc .b{fill:#74C7F0}
+[data-g=boucle] svg.orb .oe line{stroke:#2455D6}[data-g=boucle] .oc.on{background:color-mix(in srgb,#2455D6 18%,var(--panel))}
 
 .oc{background:var(--cell);border-radius:9px;transition:background .15s}
 .oc.on{background:var(--tint)}
@@ -983,6 +987,7 @@ G.balise={name:'Balise',rule:"Pose une balise par ligne, par colonne et par rég
 if(typeof STOCK_BALISE!=="undefined")STOCK.balise=STOCK_BALISE;
 
 /* ---------- Coquille commune ---------- */
+if(typeof PAR_COL!=='undefined')PAR_COL.splice(0,PAR_COL.length,...['#FF6B6B','#FFD93D','#6BCB77','#4D96FF','#C77DFF','#FF9F45'].map(c=>`color-mix(in srgb,${c} 60%,var(--panel))`));
 const cur=()=>G[S.game];
 function stats(){const T=store.get('times',{}),a=(T[S.game]||{})[S.level]||[];const B=store.get('best',{}),b=(B[S.game]||{})[S.level];return{a,b}}
 function showBest(){const{b}=stats();$('best').textContent='Record : '+(b?fmt(b):'–');const R=REF[S.game];$('tgt').textContent=R?`Ta médiane ${fmt(R[0]*1000)} · cible ${fmt(R[1]*1000)}`:''}
@@ -990,7 +995,7 @@ function drawSeries(){const tot=S.ser.times.reduce((s,t)=>s+(t||0),0);
  const O=S.ser.order||SER;$('series').innerHTML=`<button id="mode" class="mode">${S.mode==='cible'?'Entraînement ciblé':'Série classique'}</button>`+`<i class="dots">${O.map((g,k)=>`<em class="${S.ser.times[k]!=null?'done':''}${k===S.ser.i?' cur':''}" title="${G[g].name}"></em>`).join('')}</i><span>${G[O[S.ser.i]].name} · ${S.ser.i+1}/${O.length}</span>`+(tot?`<b>Total ${fmt(tot)}</b>`:'');$('mode').onclick=()=>{S.mode=S.mode==='cible'?'classique':'cible';store.set('mode',S.mode);S.ser={i:0,times:[],order:ORD()};S.game=S.ser.order[0];if(S.mode==='cible')S.level=adaptLvl(S.game);newPuzzle()}}
 function drawTabs(){$('tabs').innerHTML=SER.map(g=>`<button data-g="${g}" ${g===S.game?'aria-current="page"':''}>${G[g].name}</button>`).join('');
  $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.g===S.game)return;S.game=b.dataset.g;S.ser={i:0,times:[],order:[S.game].concat(ORD().filter(x=>x!==S.game))};if(S.mode==='cible')S.level=adaptLvl(S.game);newPuzzle()})}
-function drawHead(){const g=cur();$('gname').textContent=g.name;$('grule').textContent=g.rule;$('gsub').textContent=S.pz&&S.pz.no?`Parcours ${LVN[S.level].toLowerCase()} : grille ${S.pz.no} sur ${S.pz.tot}`:S.pz?'Grille libre (parcours terminé)':'';$('howl').innerHTML=g.how.map(t=>`<li>${t}</li>`).join('');
+function drawHead(){const g=cur();document.body.dataset.g=S.game;$('gname').textContent=g.name;$('grule').textContent=g.rule;$('gsub').textContent=S.pz&&S.pz.no?`Parcours ${LVN[S.level].toLowerCase()} : grille ${S.pz.no} sur ${S.pz.tot}`:S.pz?'Grille libre (parcours terminé)':'';$('howl').innerHTML=g.how.map(t=>`<li>${t}</li>`).join('');
  for(const l in LVN)$('sz-'+l).textContent=g.sizes[l];lvBtns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===S.level));drawTabs();drawSeries();showBest()}
 function win(){S.acc=elapsed()-S.pen*1000;S.running=false;S.won=true;const t=elapsed();
  const B=store.get('best',{}),T=store.get('times',{});B[S.game]=B[S.game]||{};T[S.game]=T[S.game]||{};const arr=T[S.game][S.level]=(T[S.game][S.level]||[]).concat(t).slice(-50);
