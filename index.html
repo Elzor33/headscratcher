@@ -129,6 +129,17 @@ details li{margin:4px 0}
 .imove{animation:imv .6s .3s ease-in forwards}@keyframes imv{to{transform:translateX(1px);opacity:0}}
 .ifade{animation:ifd .1s .9s forwards}@keyframes ifd{to{opacity:0}}
 @media(prefers-reduced-motion:reduce){.ia{opacity:1}.idraw{stroke-dashoffset:0}}
+/* mise en page compacte : grille en haut, sans scroll */
+main{gap:8px;padding-top:max(10px,env(safe-area-inset-top))}
+header h1{display:none}
+nav{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;max-width:100%}nav::-webkit-scrollbar{display:none}nav button{flex:none;height:34px}
+.n2{flex-wrap:nowrap;margin:0}.n2 .mode{height:30px;font-size:13px;padding:0 10px;flex:none}
+.card{display:flex;flex-direction:column;padding:12px;border-radius:22px}
+.top{order:0;margin-bottom:8px}h2{font-size:22px}#time{font-size:24px}
+#board{order:1;width:min(100%,max(260px,calc(100dvh - 290px)));align-self:center}
+.tools{order:2;margin-top:10px}#msg{order:3;margin-top:8px}
+.meta{order:4;margin:6px 0 0}.lv{order:5;margin:10px 0 0}details{order:6}
+footer{display:none}
 
 .oc{background:var(--cell);border-radius:9px;transition:background .15s}
 .oc.on{background:var(--tint)}
@@ -1033,7 +1044,7 @@ function win(){S.acc=elapsed()-S.pen*1000;S.running=false;S.won=true;const t=ela
  $('next').textContent=last?'Nouvelle série':'Suivant : '+G[O[S.ser.i+1]].name;
  if(S.mode==='cible')$('stats').textContent+=' · '+adaptNote(t);
  board.classList.add('won');showBest();drawSeries();setTimeout(()=>$('next').focus({preventScroll:true}),600)}
-function newPuzzle(){board.classList.add('gen');board.classList.remove('won');say('');drawHead();
+function newPuzzle(){scrollTo(0,0);board.classList.add('gen');board.classList.remove('won');say('');drawHead();
  setTimeout(()=>{S.pz=cur().make(S.level);Object.assign(S,{acc:0,pen:0,running:false,won:false,hints:0,checks:0});S.st=cur().init();board.classList.remove('gen');cur().mount();drawHead();showIntro()},30)}
 $('next').onclick=()=>{const O=S.ser.order||SER;if(S.ser.i===O.length-1)S.ser={i:0,times:[],order:ORD()};else S.ser.i++;S.game=S.ser.order[S.ser.i];if(S.mode==='cible')S.level=adaptLvl(S.game);newPuzzle()};
 function adaptNote(t){const A=store.get('adapt',{}),a=A[S.game]=A[S.game]||{l:S.level,ok:0,ko:0},R=REF[S.game]||[60,60];a.l=S.level;
