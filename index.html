@@ -17,11 +17,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#2340d9,#0b1442);--ink:light-dark(#0e1330,#eef1ff);--on:#fff;
---panel:light-dark(#ffffff,#141d4d);--cell:light-dark(#e1e6f6,#24306b);--line:light-dark(#d8ddf2,#2a3775);
---node:light-dark(#0e1330,#ffffff);--nodeink:light-dark(#ffffff,#0e1330);
---thread:#ff5a4e;--sym2:light-dark(#2340d9,#7f9bff);--lock:light-dark(#dde2f5,#26326e);--tint:light-dark(#ffe3df,#4a2742);--muted:light-dark(#5a6283,#a9b2dd)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+--bg:#2340d9;--ink:#0e1330;--on:#fff;
+--panel:#ffffff;--cell:#e1e6f6;--line:#d8ddf2;
+--node:#0e1330;--nodeink:#ffffff;
+--thread:#ff5a4e;--sym2:#2340d9;--lock:#dde2f5;--tint:#ffe3df;--muted:#5a6283}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1442;--ink:#eef1ff;--panel:#141d4d;--cell:#24306b;--line:#2a3775;--node:#ffffff;--nodeink:#0e1330;--sym2:#7f9bff;--lock:#26326e;--tint:#4a2742;--muted:#a9b2dd}}:root[data-theme=dark]{--bg:#0b1442;--ink:#eef1ff;--panel:#141d4d;--cell:#24306b;--line:#2a3775;--node:#ffffff;--nodeink:#0e1330;--sym2:#7f9bff;--lock:#26326e;--tint:#4a2742;--muted:#a9b2dd}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--on);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -145,10 +145,10 @@ main>header{order:2}.n2{order:3}main>.card{order:1}
 
 .oc{background:var(--cell);border-radius:9px;transition:background .15s}
 .oc.on{background:var(--tint)}
-.oc.blk{background:light-dark(#0e1330,#060a24)}
+.oc.blk{background:#0e1330}
 .oc.err{box-shadow:inset 0 0 0 3px var(--thread)}
 .won .oc:not(.blk){animation:wave .7s ease-out both;animation-delay:calc(var(--i)*12ms)}
-svg.orb .ow line{stroke:light-dark(#0e1330,#eef1ff);stroke-linecap:round}
+svg.orb .ow line{stroke:var(--ink);stroke-linecap:round}
 svg.orb .oe line{stroke:var(--thread);stroke-linecap:round}
 
 .pr{position:absolute;border-radius:10px;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--node) 30%,transparent);pointer-events:none;transition:background .15s}
