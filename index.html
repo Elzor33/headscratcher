@@ -18,7 +18,7 @@
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#2340d9,#0b1442);--ink:light-dark(#0e1330,#eef1ff);--on:#fff;
---panel:light-dark(#ffffff,#141d4d);--cell:light-dark(#eef1fb,#1c275e);--line:light-dark(#d8ddf2,#2a3775);
+--panel:light-dark(#ffffff,#141d4d);--cell:light-dark(#e1e6f6,#24306b);--line:light-dark(#d8ddf2,#2a3775);
 --node:light-dark(#0e1330,#ffffff);--nodeink:light-dark(#ffffff,#0e1330);
 --thread:#ff5a4e;--sym2:light-dark(#2340d9,#7f9bff);--lock:light-dark(#dde2f5,#26326e);--tint:light-dark(#ffe3df,#4a2742);--muted:light-dark(#5a6283,#a9b2dd)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -57,7 +57,7 @@ svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflo
 .n circle{fill:var(--node)}
 .n text{fill:var(--nodeink);font:700 .4px Unbounded,sans-serif;text-anchor:middle;dominant-baseline:central}
 .n.hit circle{fill:var(--thread)}.n.hit text{fill:#fff}
-.n.bad{animation:shake .35s}
+.n.bad>*{animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-.08px)}75%{transform:translateX(.08px)}}
 #headdot{fill:#fff;stroke:var(--thread);transition:opacity .2s}
 .won .c.on{animation:wave .7s ease-out both;animation-delay:calc(var(--i)*14ms)}
@@ -118,7 +118,7 @@ details li{margin:4px 0}
 .tk.pop>i{animation:pop .25s ease-out}
 .won .tk>i{animation:pop .6s ease-out 2}
 [data-g=ariane] #thread{stroke:#FF8C00}[data-g=ariane] .n.hit circle,[data-g=ariane] #headdot{fill:#F5222D}[data-g=ariane] #headdot{stroke:#F5222D}[data-g=ariane] .c.on{background:color-mix(in srgb,#FF8C00 22%,var(--panel))}
-[data-g=confluence] .tk>i{background:#20C5C5}[data-g=confluence] .tk.op>i{background:#A66DD4}
+[data-g=confluence] .tk>i{background:#20C5C5;color:#0e1330}[data-g=confluence] .tk.op>i{background:#A66DD4;color:#fff}
 [data-g=bascule] .bc .a{fill:#FFD43B}[data-g=bascule] .bc .b{fill:#74C7F0}
 [data-g=boucle] svg.orb .oe line{stroke:#2455D6}[data-g=boucle] .oc.on{background:color-mix(in srgb,#2455D6 18%,var(--panel))}
 #intro{position:absolute;inset:0;z-index:20;background:var(--panel);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;text-align:center;transition:opacity .3s}
@@ -174,7 +174,7 @@ svg.orb .oe line{stroke:var(--thread);stroke-linecap:round}
 .rvc.a{background:var(--thread)}.rvc.b{background:var(--sym2)}
 .rvc.jt{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}.rvc.jb{margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
 .rvc.jl{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}.rvc.jr{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
-.rvc b{width:64%;height:64%;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.28);color:#fff;font:700 calc(var(--s)*.32)/1 Unbounded,sans-serif}
+.rvc b{width:64%;height:64%;border-radius:50%;display:grid;place-items:center;background:rgba(14,19,48,.6);color:#fff;font:700 calc(var(--s)*.32)/1 Unbounded,sans-serif}
 .rvc.ok b{background:#fff;color:var(--node)}
 .rvc.err{box-shadow:inset 0 0 0 3px var(--node);animation:shake .35s}
 .rvc.cur{outline:3px solid var(--node);outline-offset:-3px}

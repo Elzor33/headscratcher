@@ -4,7 +4,7 @@
 .rvc.a{background:var(--thread)}.rvc.b{background:var(--sym2)}
 .rvc.jt{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}.rvc.jb{margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
 .rvc.jl{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}.rvc.jr{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
-.rvc b{width:64%;height:64%;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.28);color:#fff;font:700 calc(var(--s)*.32)/1 Unbounded,sans-serif}
+.rvc b{width:64%;height:64%;border-radius:50%;display:grid;place-items:center;background:rgba(14,19,48,.6);color:#fff;font:700 calc(var(--s)*.32)/1 Unbounded,sans-serif}
 .rvc.ok b{background:#fff;color:var(--node)}
 .rvc.err{box-shadow:inset 0 0 0 3px var(--node);animation:shake .35s}
 .rvc.cur{outline:3px solid var(--node);outline-offset:-3px}
