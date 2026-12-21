@@ -16,14 +16,13 @@ function fsolve(g,NB,memo){// returns winning move or null; true if already won
  return null}
 function fwinrate(g,NB,tries){let w=0;for(let t=0;t<tries;t++){let h=g.slice();for(;;){const m=fmoves(h,NB);if(!m.length)break;const[a,b,v]=m[Math.floor(Math.random()*m.length)];h[a]=null;h[b]=v}if(h.filter(x=>x!=null).length===1)w++}return w/tries}
 function fbuild(level){const D=FLV[level],r=D.r,N=r*r,NB=fnb(r);
- for(;;){const g=new Array(N).fill(null);const start=Math.floor(Math.random()*N);g[start]=[12,16,20,24,32,36,40,48][Math.floor(Math.random()*8)]*(D.t>8?2:1);
+ for(;;){const g=new Array(N).fill(null);const start=Math.floor(Math.random()*N);g[start]=D.t>8?[32,64][Math.floor(Math.random()*2)]:[16,32][Math.floor(Math.random()*2)];
   let ok=true;for(let k=1;k<D.t&&ok;k++){
    const nums=[];g.forEach((x,c)=>{if(typeof x==='number'&&x>=2&&NB[c].some(d=>g[d]==null))nums.push(c)});if(!nums.length){ok=false;break}
-   const c=nums[Math.floor(Math.random()*nums.length)],v=g[c],fr=NB[c].filter(d=>g[d]==null),d=fr[Math.floor(Math.random()*fr.length)];
-   const opt=[];if(v%2===0){opt.push([v/2,v/2],[v/2,v/2],[v/2,v/2])}if(v>=2)opt.push([v-1,'+1']);if(v>=6)opt.push([v-5,'+5']);if(v%4===0)opt.push([v/4,'x4'],[v/4,'x4']);
-   let[p,q]=opt[Math.floor(Math.random()*opt.length)];if(Math.random()<.5)[p,q]=[q,p];g[c]=p;g[d]=q}
-  if(!ok)continue;
-  // center shift not needed; verify solvable
+   nums.sort((a,b)=>g[b]-g[a]);const c=nums[Math.random()<.6?0:Math.floor(Math.random()*nums.length)],v=g[c],fr=NB[c].filter(d=>g[d]==null),d=fr[Math.floor(Math.random()*fr.length)];
+   const opt=[];if(v%2===0){opt.push([v/2,v/2],[v/2,v/2],[v/2,v/2],[v/2,v/2])}if(v%4===0&&v>=8)opt.push([v/4,'x4'],[v/4,'x4']);if(v>=2&&v<=9)opt.push([v-1,'+1']);if(v>=6&&v<=12)opt.push([v-5,'+5']);
+   if(!opt.length){ok=false;break}let[p,q]=opt[Math.floor(Math.random()*opt.length)];if(Math.random()<.5)[p,q]=[q,p];g[c]=p;g[d]=q}
+  if(!ok||g.some(x=>typeof x==='number'&&x>16))continue;
   if(fsolve(g,NB,new Map())===null)continue;
   return{r,g}}}
 function fwin(g,NB,memo){const c=g.filter(x=>x!=null).length;if(c===1)return true;const k=g.join('|');if(memo.has(k))return memo.get(k);
