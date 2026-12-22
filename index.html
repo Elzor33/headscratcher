@@ -178,14 +178,18 @@ svg.orb .oe line{stroke:var(--thread);stroke-linecap:round}
 .bz.pop svg,.bz.pop i{animation:pop .2s ease-out}
 .won .bz{animation:wave .7s ease-out both;animation-delay:calc(var(--i)*10ms)}
 
-.rvc{position:relative;background:var(--cell);display:grid;place-items:center;margin:2px;border-radius:9px;transition:background .12s}
+.rvc{position:relative;background-color:var(--cell);--br:transparent;--bl:transparent;--tr:transparent;--tl:transparent;--lr:transparent;--lb:transparent;background-image:linear-gradient(var(--br),var(--br)),linear-gradient(var(--bl),var(--bl)),linear-gradient(var(--tr),var(--tr)),linear-gradient(var(--tl),var(--tl)),linear-gradient(var(--lr),var(--lr)),linear-gradient(var(--lb),var(--lb));background-repeat:no-repeat;background-position:right bottom,left bottom,right top,left top,right center,center bottom;background-size:2px 2px,2px 2px,2px 2px,2px 2px,2px 56%,56% 2px;display:grid;place-items:center;margin:2px;border-radius:9px;transition:background .12s}
 .rvc i{display:none}
-.rvc.a{background:var(--thread)}.rvc.b{background:var(--sym2)}
+.rvc.a{background-color:var(--thread)}.rvc.b{background-color:var(--sym2)}
+.rvc.ibr{--br:var(--panel)}.rvc.ibl{--bl:var(--panel)}.rvc.itr{--tr:var(--panel)}.rvc.itl{--tl:var(--panel)}
+.rvc.zd.jr{--lr:rgba(255,255,255,.55)}.rvc.zd.jb{--lb:rgba(255,255,255,.55)}
+@keyframes rvpulse{50%{transform:scale(1.22);box-shadow:0 0 0 4px rgba(255,255,255,.7)}}
+.rvc.hl{outline:3px solid #FFD43B;outline-offset:-3px;animation:pop .3s ease-out 3}
 .rvc.jt{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}.rvc.jb{margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
 .rvc.jl{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}.rvc.jr{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
 .rvc b{width:64%;height:64%;border-radius:50%;display:grid;place-items:center;background:rgba(14,19,48,.6);color:#fff;font:700 calc(var(--s)*.32)/1 Unbounded,sans-serif}
 .rvc.ok b{background:#fff;color:#0e1330}
-.rvc.err{box-shadow:inset 0 0 0 3px var(--node);animation:shake .35s}
+.rvc.err b{animation:rvpulse .9s ease-in-out infinite}
 .rvc.cur{outline:3px solid var(--node);outline-offset:-3px}
 .won .rvc{animation:wave .7s ease-out both;animation-delay:calc(var(--i)*12ms)}
 
@@ -1161,14 +1165,14 @@ G.recto={name:'Recto Verso',rule:"Colore chaque case en corail ou en cobalt : ch
   this.cells=[...grid.children];board.setAttribute('aria-label','Plateau Recto Verso : tape une case pour la colorer. Flèches et espace au clavier.');this.render()},
  resize(){this.render()},
  render(changed){const n=S.pz.n,v=S.st.v,NB=this.NB;board.style.setProperty('--s',(board.clientWidth||320)/n+'px');
-  const{G:GR,id}=rvGroups(NB,v,S.pz.clue),bad=new Set(),done=new Set();let msg='';
+  const{G:GR,id}=rvGroups(NB,v,S.pz.clue),bad=new Set(),done=new Set(),zd=new Set();let msg='';
   for(const g of GR){if(g.clues.length>1){g.cells.forEach(c=>bad.add(c));msg='Deux nombres se retrouvent dans la même zone.'}
    else if(g.k&&g.size>g.k){g.cells.forEach(c=>bad.add(c));msg=msg||`La zone du ${g.k} dépasse ${g.k} cases.`}
    else if(!g.open&&!g.k){g.cells.forEach(c=>bad.add(c));msg=msg||'Une zone fermée n’a pas de nombre.'}
    else if(!g.open&&g.size<g.k){g.cells.forEach(c=>bad.add(c));msg=msg||`La zone du ${g.k} est fermée avec trop peu de cases.`}
-   else if(!g.open&&g.size===g.k)g.clues.forEach(c=>done.add(c))}
+   else if(!g.open&&g.size===g.k){g.clues.forEach(c=>done.add(c));g.cells.forEach(c=>zd.add(c))}}
   this.cells.forEach((el,c)=>{const x=v[c],q=c%n,r=(c/n)|0,same=d=>x>=0&&v[d]===x;
-   el.className='rvc'+(S.pz.clue[c]?' k':'')+(x===0?' a':x===1?' b':'')+(r>0&&same(c-n)?' jt':'')+(q<n-1&&same(c+1)?' jr':'')+(r<n-1&&same(c+n)?' jb':'')+(q>0&&same(c-1)?' jl':'')+(done.has(c)?' ok':'')+(c===S.st.cur?' cur':'');
+   el.className='rvc'+(S.pz.clue[c]?' k':'')+(x===0?' a':x===1?' b':'')+(r>0&&same(c-n)?' jt':'')+(q<n-1&&same(c+1)?' jr':'')+(r<n-1&&same(c+n)?' jb':'')+(q>0&&same(c-1)?' jl':'')+(done.has(c)?' ok':'')+(zd.has(c)?' zd':'')+(c===S.st.cur?' cur':'')+(x>=0?(r<n-1&&q<n-1&&same(c+1)&&same(c+n)&&!same(c+n+1)?' ibr':'')+(r<n-1&&q>0&&same(c-1)&&same(c+n)&&!same(c+n-1)?' ibl':'')+(r>0&&q<n-1&&same(c+1)&&same(c-n)&&!same(c-n+1)?' itr':'')+(r>0&&q>0&&same(c-1)&&same(c-n)&&!same(c-n-1)?' itl':''):'');
    el.setAttribute('aria-label',(S.pz.clue[c]?S.pz.clue[c]+', ':'')+(x<0?'vide':RV_COL[x]));if(c===changed)popEl(el)});
   clearTimeout(this.et);say('');if(bad.size)this.et=setTimeout(()=>{if(S.game!=='recto'||S.won)return;this.cells.forEach((el,c)=>el.classList.toggle('err',bad.has(c)));say(msg)},2000)},
  cellAt(e){const r=board.getBoundingClientRect(),n=S.pz.n,q=Math.floor((e.clientX-r.left)/r.width*n),w=Math.floor((e.clientY-r.top)/r.height*n);return q<0||w<0||q>=n||w>=n?-1:w*n+q},
@@ -1183,7 +1187,7 @@ G.recto={name:'Recto Verso',rule:"Colore chaque case en corail ou en cobalt : ch
  check(){const v=S.st.v;if(v.every(x=>x>=0)&&!rvCheck(this.NB,v,S.pz.clue,1))win()},
  undo(){const h=S.st.hist.pop();if(h){S.st.v=h;this.render()}},
  hint(){const v=S.st.v,sol=S.pz.sol;S.st.hist.push(v.slice());const w=v.findIndex((x,i)=>x>=0&&x!==sol[i]);
-  if(w>=0){v[w]=-1;this.render(w);fl(this.cells[w]);say('Cette case n’avait pas la bonne couleur : je l’ai vidée. +15 s');return}
+  if(w>=0){S.st.hist.pop();this.render();this.cells[w].classList.add('hl');say('La case surlignée n’a pas la bonne couleur : à toi de la corriger. +15 s');return}
   const s=rvStep(this.NB,v.slice(),S.pz.clue,3);
   if(s&&s.val===sol[s.c]){v[s.c]=s.val;this.render(s.c);fl(this.cells[s.c]);say(rvWhy(s)+' +15 s')}
   else{const c=v.findIndex(x=>x<0);if(c>=0){v[c]=sol[c];this.render(c);fl(this.cells[c]);say('Case révélée. +15 s')}}
@@ -1239,6 +1243,7 @@ const hot=window.claude?.hot;
 hot?.snapshot(()=>({game:S.game,level:S.level,pz:S.pz,st:S.st,acc:elapsed()-S.pen*1000,pen:S.pen,hints:S.hints,won:S.won,ser:S.ser}));
 function boot(d){S.ser.order=ORD();S.game=S.ser.order[0];if(S.mode==='cible')S.level=adaptLvl(S.game);if(d&&d.pz&&!d.won&&G[d.game]){Object.assign(S,{game:d.game,level:d.level,pz:d.pz,st:d.st,acc:d.acc||0,pen:d.pen||0,hints:d.hints||0,ser:d.ser||S.ser});if(!S.ser.order)S.ser.order=ORD();drawHead();cur().mount()}else newPuzzle();tick()}
 hot?.ready?hot.ready(boot):boot(hot?.data??{});
+const BUILD='1797982282';const fresh=()=>{if(!/^https?:/.test(location.protocol)||/claude/.test(location.host))return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!S.running&&sessionStorage.getItem('salle.try')!==m[1]){sessionStorage.setItem('salle.try',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})};fresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 $('peek').onclick=e=>{e.stopPropagation();board.classList.add('peek','seen')};board.addEventListener('pointerdown',e=>{if(board.classList.contains('peek')&&!e.target.closest('#win')){board.classList.remove('peek');e.stopPropagation()}},true);
 }
 </script>
