@@ -142,6 +142,13 @@ nav{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;max-width:100%}nav::-w
 footer{display:none}
 main>header{order:2}.n2{order:3}main>.card{order:1}
 #board{order:0}.tools{order:1;margin-top:10px}.top{order:-1;margin:0 0 8px}#msg{order:3}.lv{order:4;margin:10px 0 0}.meta{order:5}details{order:6}
+@keyframes flp{50%{transform:rotateY(90deg)}}.bc.flp{animation:flp .45s ease-in-out}
+@keyframes orbglow{45%{background:#8fb0ff;transform:scale(1.07)}100%{background:color-mix(in srgb,#2455D6 45%,var(--panel))}}
+[data-g=boucle] .won .oc:not(.blk){animation:orbglow .6s ease-out both;animation-delay:calc(var(--k,0)*28ms)}
+@keyframes lift{35%{transform:translateY(-7px) scale(1.04);box-shadow:0 10px 18px rgba(0,0,0,.3)}70%{transform:translateY(1px) scale(.99)}}
+[data-g=parcelles] .won .pr{animation:lift .55s ease-in-out both;animation-delay:calc(var(--i)*90ms)}
+[data-g=bascule] .won #win{transition-delay:2.6s}[data-g=boucle] .won #win{transition-delay:2.5s}[data-g=parcelles] .won #win{transition-delay:2s}
+[data-g] .won.seen #win{transition-delay:0s}[data-g] .won.peek #win{transition-delay:0s}
 
 .oc{background:var(--cell);border-radius:9px;transition:background .15s}
 .oc.on{background:var(--tint)}
@@ -497,7 +504,8 @@ G.bascule={name:'Bascule',rule:"Remplis la grille de disques et de losanges, en 
   if(bad.size||badL.size)this.et=setTimeout(()=>{if(S.game!=='bascule'||S.won)return;const E=this.errors();
    this.cells.forEach((el,c)=>el.classList.toggle('err',E.bad.has(c)&&S.pz.giv[c]<0));document.querySelectorAll('.lk').forEach(e=>e.classList.toggle('err',E.badL.has(+e.dataset.i)));
    if(E.bad.size||E.badL.size)say(E.badL.size?'Un lien = ou ≠ n’est pas respecté.':'Trois symboles identiques à la suite, ou trop d’un symbole sur une ligne ou une colonne.')},2000)},
- check(){const v=S.st.v;if(v.every((x,i)=>x===S.pz.sol[i]))win()},
+ check(){const v=S.st.v;if(!v.every((x,i)=>x===S.pz.sol[i]))return;win();const sw=k=>{if(!S.won||S.game!=='bascule')return;this.cells.forEach((el,c)=>{el.classList.remove('flp');void el.offsetWidth;el.classList.add('flp');setTimeout(()=>{el.innerHTML=SYM[k?1-v[c]:v[c]]},220)})};
+  setTimeout(()=>sw(1),900);setTimeout(()=>sw(0),2000)},
  undo(){const h=S.st.hist.pop();if(h){S.st.v=h;this.render()}},
  hint(){const v=S.st.v,sol=S.pz.sol,adv=S.level==='difficile'||S.level==='expert';S.st.hist.push(v.slice());let c=v.findIndex((x,i)=>x>=0&&x!==sol[i]);
   if(c>=0){v[c]=-1;this.render();this.flash(c);say('Cette case était fausse : je l’ai vidée. +15 s');return}
@@ -714,8 +722,8 @@ G.boucle={name:'Orbite',rule:"Trace une seule boucle fermée qui passe par toute
   if(small.size)say('Cette boucle se referme sans passer par toutes les cases : ouvre-la.');},
  cellAt(e,strict){const r=board.getBoundingClientRect(),n=S.pz.n,fx=(e.clientX-r.left)/r.width*n,fy=(e.clientY-r.top)/r.height*n;
   if(fx<0||fy<0||fx>=n||fy>=n)return -1;if(strict){const ox=fx%1,oy=fy%1;if(Math.min(ox,1-ox,oy,1-oy)<.15)return -1}return Math.floor(fy)*n+Math.floor(fx)},
- down(e){const c=this.cellAt(e);if(c<0||this.blk.has(c))return;this.dr={last:c,mode:null,saved:false};try{board.setPointerCapture(e.pointerId)}catch(_){}say('')},
- move(e){if(!this.dr)return;const c=this.cellAt(e,true);if(c<0||c===this.dr.last)return;const n=S.pz.n;
+ down(e){const c=this.cellAt(e);if(c<0)return;this.dr={last:c,mode:null,saved:false,x:e.clientX,y:e.clientY,mv:false};if(this.blk.has(c))this.dr.last=-1;try{board.setPointerCapture(e.pointerId)}catch(_){}say('')},
+ move(e){if(!this.dr)return;if(Math.hypot(e.clientX-this.dr.x,e.clientY-this.dr.y)>8)this.dr.mv=true;const c=this.cellAt(e,true);if(c<0||c===this.dr.last||this.dr.last<0)return;const n=S.pz.n;
   let a=this.dr.last;const ar=Math.floor(a/n),aq=a%n,cr=Math.floor(c/n),cq=c%n;if(ar!==cr&&aq!==cq)return;
   const st=ar===cr?Math.sign(cq-aq):n*Math.sign(cr-ar);let ch=false;
   while(a!==c){const b=a+st;if(!this.link(a,b))break;a=b;ch=true}if(ch){this.render();this.check()}},
@@ -726,11 +734,17 @@ G.boucle={name:'Orbite',rule:"Trace une seule boucle fermée qui passe par toute
    if(!d.saved){S.st.hist.push(S.st.e.slice());d.saved=true}S.st.e.push(e);start();buzz();popEl(this.cells[b])}
   else if(d.mode==='del'&&has){if(!d.saved){S.st.hist.push(S.st.e.slice());d.saved=true}S.st.e=S.st.e.filter(x=>x!==e)}
   d.last=b;return true},
- up(){this.dr=null},
+ up(){const d=this.dr;this.dr=null;if(!d||d.mv||d.saved||S.won)return;
+  const r=board.getBoundingClientRect(),n=S.pz.n,fx=(d.x-r.left)/r.width*n,fy=(d.y-r.top)/r.height*n,ox=fx%1,oy=fy%1,dx=Math.min(ox,1-ox),dy=Math.min(oy,1-oy);
+  let a=-1,b=-1;const R=Math.floor(fy),Q=Math.floor(fx);
+  if(dx<.3&&dx<dy){const q=ox<.5?Q-1:Q;if(q>=0&&q<n-1){a=R*n+q;b=a+1}}else if(dy<.3){const rr=oy<.5?R-1:R;if(rr>=0&&rr<n-1){a=rr*n+Q;b=a+n}}
+  if(a<0)return;const e=this.G.eid(a,b);if(e<0||!S.st.e.includes(e))return;
+  S.st.hist.push(S.st.e.slice());S.st.e=S.st.e.filter(x=>x!==e);buzz();this.render()},
  check(){const e=S.st.e;if(e.length!==this.F)return;const E=new Set(e);if(this.cells.some((_,c)=>!this.blk.has(c)&&this.deg(c,E)!==2))return;
   const n=S.pz.n,s=this.cells.findIndex((_,c)=>!this.blk.has(c)),seen=new Set([s]),stk=[s];
   while(stk.length){const c=stk.pop();for(const x of this.G.CE[c])if(E.has(x)){const[a,b]=this.G.E[x],o=a===c?b:a;if(!seen.has(o)){seen.add(o);stk.push(o)}}}
-  if(seen.size===this.F)win()},
+  if(seen.size!==this.F)return;let p=-1,c=s,k=0;do{this.cells[c].style.setProperty('--k',k++);let nx=-1;for(const x of this.G.CE[c])if(E.has(x)){const[a,b]=this.G.E[x],o=a===c?b:a;if(o!==p){nx=o;break}}p=c;c=nx}while(c!==s&&c>=0&&k<=this.F);
+  win()},
  undo(){const h=S.st.hist.pop();if(h){S.st.e=h;say('');this.render()}},
  hint(){const pl=S.st.e.map(e=>this.G.E[e]),h=orbHint(S.pz,pl);S.st.hist.push(S.st.e.slice());
   if(h.wrong){const bad=new Set(h.wrong.map(([a,b])=>this.G.eid(a,b)));S.st.e=S.st.e.filter(x=>!bad.has(x));this.render();
