@@ -64,7 +64,7 @@ svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflo
 @keyframes wave{40%{transform:scale(.8);background:var(--thread)}}
 #win{position:absolute;inset:auto 10px 10px;background:var(--node);color:var(--nodeink);border-radius:18px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;
  transform:translateY(14px);opacity:0;pointer-events:none;transition:.35s cubic-bezier(.2,1.4,.4,1)}
-.won #win{transform:none;opacity:1;pointer-events:auto;transition-delay:.5s}
+.won #win{transform:none;opacity:1;pointer-events:auto;transition-delay:1.8s}.won.seen #win{transition-delay:0s}.won.peek #win{opacity:0;transform:translateY(12px);pointer-events:none;transition-delay:0s}
 #win b{font:700 17px Unbounded,sans-serif;display:block}
 #win span{font-size:14px;opacity:.8}
 .tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:14px}
@@ -86,7 +86,7 @@ footer{font-size:13px;color:rgba(255,255,255,.75);text-align:center}
 .n2 span{background:none;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dots{display:flex;gap:6px;font-style:normal}.dots em{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.25)}.dots em.done{background:#fff}.dots em.cur{box-shadow:0 0 0 2px #fff;background:var(--thread)}
 .n2 .mode{border:0;border-radius:999px;height:36px;padding:0 14px;font:600 14px Inter,sans-serif;background:var(--thread);color:#fff}
 #win{flex-wrap:wrap}
-#win .bt{display:flex;gap:8px}
+#win .bt{display:flex;gap:8px;width:100%;flex-wrap:wrap}#win .bt button{flex:1 1 auto;padding:0 12px}
 #win .ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
 #stats{display:block;font-size:13px;opacity:.75;margin-top:2px}
 .bc{position:relative;border:0;padding:0;background:var(--cell);border-radius:9px;display:grid;place-items:center;color:inherit;transition:background .15s}
@@ -141,7 +141,7 @@ nav{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;max-width:100%}nav::-w
 .meta{order:4;margin:6px 0 0}.lv{order:5;margin:10px 0 0}details{order:6}
 footer{display:none}
 main>header{order:2}.n2{order:3}main>.card{order:1}
-#board{order:0}.tools{order:1;margin-top:10px}.top{order:2;margin:10px 0 0}#msg{order:3}.lv{order:4;margin:10px 0 0}.meta{order:5}details{order:6}
+#board{order:0}.tools{order:1;margin-top:10px}.top{order:-1;margin:0 0 8px}#msg{order:3}.lv{order:4;margin:10px 0 0}.meta{order:5}details{order:6}
 
 .oc{background:var(--cell);border-radius:9px;transition:background .15s}
 .oc.on{background:var(--tint)}
@@ -177,7 +177,7 @@ svg.orb .oe line{stroke:var(--thread);stroke-linecap:round}
 .rvc.jt{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}.rvc.jb{margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
 .rvc.jl{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}.rvc.jr{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
 .rvc b{width:64%;height:64%;border-radius:50%;display:grid;place-items:center;background:rgba(14,19,48,.6);color:#fff;font:700 calc(var(--s)*.32)/1 Unbounded,sans-serif}
-.rvc.ok b{background:#fff;color:var(--node)}
+.rvc.ok b{background:#fff;color:#0e1330}
 .rvc.err{box-shadow:inset 0 0 0 3px var(--node);animation:shake .35s}
 .rvc.cur{outline:3px solid var(--node);outline-offset:-3px}
 .won .rvc{animation:wave .7s ease-out both;animation-delay:calc(var(--i)*12ms)}
@@ -207,7 +207,7 @@ svg.orb .oe line{stroke:var(--thread);stroke-linecap:round}
   <div id="grid"></div><div id="links"></div>
   <svg id="svg"><g id="walls"></g><polyline id="thread"/><g id="nodes"></g><circle id="headdot" r=".11" stroke-width=".06" opacity="0"/></svg>
   <div id="intro" class="out"></div><div id="busy">Génération de la grille…</div>
-  <div id="win" role="status"><div><b id="wt">Résolu</b><span id="ws"></span><span id="stats"></span></div><div class="bt"><button id="again" class="ghost">Rejouer</button><button id="next">Suivant</button></div></div>
+  <div id="win" role="status"><div><b id="wt">Résolu</b><span id="ws"></span><span id="stats"></span></div><div class="bt"><button id="peek" class="ghost">Voir la grille</button><button id="again" class="ghost">Rejouer</button><button id="next">Suivant</button></div></div>
  </div>
  <div class="tools">
   <button id="undo">Annuler</button><button id="clear" title="Réinitialiser la grille">Effacer</button><button id="check">Vérifier</button><button id="hint">Indice</button><button id="new">Nouvelle</button>
@@ -868,9 +868,11 @@ G.parcelles={name:'Parcelles',rule:"Découpe la grille en rectangles : chacun co
  span(a,b){return{r:Math.min(a[0],b[0]),q:Math.min(a[1],b[1]),w:Math.abs(a[1]-b[1])+1,h:Math.abs(a[0]-b[0])+1}},
  down(e){this.a=this.cellAt(e.clientX,e.clientY);this.b=this.a;this.moved=false;this.pv=this.span(this.a,this.b);board.setPointerCapture?.(e.pointerId);start();this.render()},
  move(e){if(!this.a)return;const b=this.cellAt(e.clientX,e.clientY);if(b[0]===this.b[0]&&b[1]===this.b[1])return;this.b=b;this.moved=true;this.pv=this.span(this.a,b);buzz();this.render()},
- up(){if(!this.a)return;const R=this.pv,rs=S.st.rs;this.a=null;this.pv=null;
-  const hit=rs.findIndex(X=>R.r>=X.r&&R.r<X.r+X.h&&R.q>=X.q&&R.q<X.q+X.w);
+ up(){if(!this.a)return;const R=this.pv,rs=S.st.rs,A=this.a;this.a=null;this.pv=null;
+  const hit=rs.findIndex(X=>A[0]>=X.r&&A[0]<X.r+X.h&&A[1]>=X.q&&A[1]<X.q+X.w);
   if(!this.moved&&hit>=0){S.st.hist.push(rs.map(x=>({...x})));rs.splice(hit,1);say('');this.render();return}
+  const ov=(X,R)=>!(X.r+X.h<=R.r||R.r+R.h<=X.r||X.q+X.w<=R.q||R.q+R.w<=X.q);
+  if(rs.some((X,i)=>i!==hit&&ov(X,R))){say('Une zone déjà tracée bloque ce rectangle. Touche sa case indice, ou redessine depuis l’intérieur, pour la changer.');buzz();this.render();return}
   this.place(R)},
  place(R,silent){const rs=S.st.rs;S.st.hist.push(rs.map(x=>({...x})));
   S.st.rs=rs.filter(X=>X.r+X.h<=R.r||R.r+R.h<=X.r||X.q+X.w<=R.q||R.q+R.w<=X.q);S.st.rs.push(R);
@@ -1199,7 +1201,7 @@ function win(){S.acc=elapsed()-S.pen*1000;S.running=false;S.won=true;const t=ela
  $('next').textContent=last?'Nouvelle série':'Suivant : '+G[O[S.ser.i+1]].name;
  if(S.mode==='cible')$('stats').textContent+=' · '+adaptNote(t);
  board.classList.add('won');showBest();drawSeries();setTimeout(()=>$('next').focus({preventScroll:true}),600)}
-function newPuzzle(){scrollTo(0,0);board.classList.add('gen');board.classList.remove('won');say('');drawHead();
+function newPuzzle(){scrollTo(0,0);board.classList.add('gen');board.classList.remove('won','peek','seen');say('');drawHead();
  setTimeout(()=>{S.pz=cur().make(S.level);Object.assign(S,{acc:0,pen:0,running:false,won:false,hints:0,checks:0});S.st=cur().init();board.classList.remove('gen');cur().mount();drawHead();showIntro()},30)}
 $('next').onclick=()=>{const O=S.ser.order||SER;if(S.ser.i===O.length-1)S.ser={i:0,times:[],order:ORD()};else S.ser.i++;S.game=S.ser.order[S.ser.i];if(S.mode==='cible')S.level=adaptLvl(S.game);newPuzzle()};
 function adaptNote(t){const A=store.get('adapt',{}),a=A[S.game]=A[S.game]||{l:S.level,ok:0,ko:0},R=REF[S.game]||[60,60];a.l=S.level;
@@ -1223,6 +1225,7 @@ const hot=window.claude?.hot;
 hot?.snapshot(()=>({game:S.game,level:S.level,pz:S.pz,st:S.st,acc:elapsed()-S.pen*1000,pen:S.pen,hints:S.hints,won:S.won,ser:S.ser}));
 function boot(d){S.ser.order=ORD();S.game=S.ser.order[0];if(S.mode==='cible')S.level=adaptLvl(S.game);if(d&&d.pz&&!d.won&&G[d.game]){Object.assign(S,{game:d.game,level:d.level,pz:d.pz,st:d.st,acc:d.acc||0,pen:d.pen||0,hints:d.hints||0,ser:d.ser||S.ser});if(!S.ser.order)S.ser.order=ORD();drawHead();cur().mount()}else newPuzzle();tick()}
 hot?.ready?hot.ready(boot):boot(hot?.data??{});
+$('peek').onclick=e=>{e.stopPropagation();board.classList.add('peek','seen')};board.addEventListener('pointerdown',e=>{if(board.classList.contains('peek')&&!e.target.closest('#win')){board.classList.remove('peek');e.stopPropagation()}},true);
 }
 </script>
 </body>
